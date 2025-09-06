@@ -1,21 +1,80 @@
-# Smart Home Energy Management Environment
+# Smart Home Energy Management with Deep Reinforcement Learning
 
-A custom OpenAI Gymnasium environment for reinforcement learning in smart home energy management scenarios.
+A comprehensive deep reinforcement learning project for smart home energy management using PPO (Proximal Policy Optimization) agents trained on a custom OpenAI Gymnasium environment.
 
-## Overview
+## 🏗️ Project Structure
 
-This environment simulates a household with:
-- **Battery storage system** (configurable capacity and charge/discharge rates)
-- **Variable electricity load** (realistic daily consumption patterns)
-- **Solar generation** (optional, with realistic daily patterns)
-- **Time-varying electricity prices** (peak/off-peak pricing)
+```
+drl/
+├── src/                          # Source code
+│   ├── environment/              # Environment implementation
+│   │   └── smart_home_env.py    # SmartHomeEnergyEnv
+│   ├── training/                 # Training scripts
+│   │   └── train_ppo.py         # PPO training
+│   ├── evaluation/               # Evaluation scripts
+│   │   ├── comprehensive_evaluation.py
+│   │   └── baseline_comparison.py
+│   └── utils/                    # Utility functions
+│       ├── config.py            # Configuration management
+│       └── plotting.py          # Plotting utilities
+├── examples/                     # Example scripts
+│   ├── simple_demo.py           # Basic demonstration
+│   └── minimal_test.py          # Environment testing
+├── outputs/                      # Generated outputs
+│   ├── models/                  # Trained models
+│   ├── data/                    # CSV results
+│   ├── images/                  # Plots and charts
+│   └── logs/                    # Training logs
+├── run.py                       # Main execution script
+├── requirements.txt             # Dependencies
+└── README.md                    # This file
+```
 
-The goal is to train an RL agent to minimize electricity costs while managing battery usage efficiently.
+## 🚀 Quick Start
 
-## Environment Details
+### 1. Installation
+
+```bash
+# Clone the repository
+git clone <your-repo-url>
+cd drl
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### 2. Run Complete Pipeline
+
+```bash
+# Initialize, train, evaluate, and compare baselines
+python run.py --full
+```
+
+### 3. Individual Components
+
+```bash
+# Setup project structure
+python run.py --setup
+
+# Train PPO agent
+python run.py --train
+
+# Run comprehensive evaluation
+python run.py --evaluate
+
+# Compare with baseline policies
+python run.py --baseline
+
+# Quick demonstration
+python run.py --demo
+
+# Clean outputs
+python run.py --clean
+```
+
+## 🏠 Environment Details
 
 ### State Space (Observation)
-The observation is a vector containing:
 - `battery_soc`: Battery state of charge (0.0 to 1.0)
 - `current_load`: Household electricity demand (0.0 to 5.0 kW)
 - `current_solar`: Solar generation (0.0 to 4.0 kW, if enabled)
@@ -36,157 +95,170 @@ where:
 - `electricity_cost = max(0, grid_power) * current_price`
 - `battery_penalty = 0.01 * abs(battery_power)` (simulates degradation)
 
-### Episode Structure
-- **Length**: 24 steps (representing 24 hours)
-- **Reset**: Generates new load, solar, and price profiles for each episode
-- **Termination**: After 24 hours
+## 🔧 Configuration
 
-## Installation
+The project uses configuration files for easy customization:
 
-1. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-2. Or install manually:
-```bash
-pip install gymnasium numpy stable-baselines3 matplotlib torch
-```
-
-## Usage
-
-### Basic Usage
 ```python
-from smart_home_env import SmartHomeEnergyEnv
+# Default configuration in src/utils/config.py
+@dataclass
+class EnvironmentConfig:
+    battery_capacity: float = 10.0    # kWh
+    max_charge_rate: float = 3.0      # kW
+    episode_length: int = 24          # hours
+    include_solar: bool = True
+    render_mode: Optional[str] = None
+
+@dataclass  
+class TrainingConfig:
+    learning_rate: float = 3e-4
+    n_steps: int = 2048
+    batch_size: int = 64
+    gamma: float = 0.99
+    total_timesteps: int = 200000
+    n_envs: int = 4
+```
+
+## 📊 Outputs
+
+### Models
+- `smart_home_ppo_final.zip`: Final trained PPO model
+- `best_model/`: Best model during training (by evaluation callback)
+
+### Data Files
+- `detailed_evaluation_results.csv`: Step-by-step evaluation data
+- `daily_summary_statistics.csv`: Daily aggregated statistics
+- `baseline_comparison_results.csv`: Comparison with baseline policies
+
+### Visualizations
+- `sample_day_analysis.png`: Detailed time-series for a sample day
+- `policy_comparison.png`: Performance comparison across policies
+- `baseline_cost_comparison.png`: Cost comparison bar chart
+- `rule_baseline_day_analysis.png`: Rule-based policy analysis
+
+### Logs
+- `tensorboard/`: TensorBoard logs for training monitoring
+- `eval_logs/`: Evaluation callback logs
+
+## 🎯 Baseline Policies
+
+The project includes several baseline policies for comparison:
+
+1. **PPO Agent**: Trained reinforcement learning agent
+2. **Rule-Based**: Price-based charging/discharging strategy
+3. **Time-Based**: Fixed schedule based on typical usage patterns
+4. **No Battery**: No battery usage (grid-only)
+5. **Random**: Random actions for comparison
+
+## 📈 Results
+
+The evaluation provides comprehensive metrics:
+
+- **Daily Cost**: Total electricity cost per day
+- **Reward**: RL agent reward (negative cost + penalties)
+- **Battery Utilization**: State of charge patterns
+- **Grid Power**: Import/export patterns
+- **Policy Comparison**: Statistical comparison across policies
+
+## 🔬 Advanced Usage
+
+### Custom Training
+
+```python
+from src.training.train_ppo import train_ppo_agent
+from src.utils.config import ProjectConfig
+
+config = ProjectConfig()
+config.training_config.total_timesteps = 500000
+model_path = train_ppo_agent(output_dir="custom_outputs")
+```
+
+### Custom Evaluation
+
+```python
+from src.evaluation.comprehensive_evaluation import main as evaluate
+from stable_baselines3 import PPO
+
+# Load your model
+model = PPO.load("path/to/your/model.zip")
+
+# Run evaluation
+evaluate(model_path="path/to/your/model.zip", output_dir="results")
+```
+
+### Environment Usage
+
+```python
+from src.environment.smart_home_env import SmartHomeEnergyEnv
 
 # Create environment
 env = SmartHomeEnergyEnv(
-    battery_capacity=10.0,    # kWh
-    max_charge_rate=3.0,      # kW
-    episode_length=24,        # hours
-    include_solar=True,       # Enable solar generation
-    render_mode="human"       # Optional rendering
+    battery_capacity=15.0,
+    max_charge_rate=5.0,
+    include_solar=True
 )
 
-# Reset environment
+# Use with any RL library
 obs, info = env.reset()
-
-# Take action
-action = [0.5]  # Charge at 50% of max rate
+action = env.action_space.sample()
 obs, reward, terminated, truncated, info = env.step(action)
 ```
 
-### Training with Stable-Baselines3
-```python
-from stable_baselines3 import PPO
-from smart_home_env import SmartHomeEnergyEnv
+## 🛠️ Development
 
-# Create environment
-env = SmartHomeEnergyEnv()
+### Adding New Baseline Policies
 
-# Create and train PPO agent
-model = PPO("MlpPolicy", env, verbose=1)
-model.learn(total_timesteps=10000)
+1. Create policy class in `src/evaluation/baseline_comparison.py`
+2. Implement `predict(obs, deterministic=True)` method
+3. Add to evaluation loop in `main()` function
 
-# Save model
-model.save("smart_home_ppo")
+### Modifying Environment
 
-# Evaluate
-obs, info = env.reset()
-for step in range(24):
-    action, _ = model.predict(obs)
-    obs, reward, terminated, truncated, info = env.step(action)
-```
+1. Edit `src/environment/smart_home_env.py`
+2. Update observation/action spaces if needed
+3. Ensure compatibility with Gymnasium interface
 
-## Configuration Options
+### Custom Visualizations
 
-- `battery_capacity`: Battery capacity in kWh (default: 10.0)
-- `max_charge_rate`: Maximum charge/discharge rate in kW (default: 3.0)
-- `episode_length`: Number of steps per episode (default: 24)
-- `include_solar`: Whether to include solar generation (default: True)
-- `render_mode`: Rendering mode ("human" or None)
+1. Add plotting functions to `src/utils/plotting.py`
+2. Use consistent styling with `setup_plot_style()`
+3. Save outputs to appropriate directories
 
-## Running Examples
+## 📋 Requirements
 
-1. **Simple Demo**:
-```bash
-python demo.py
-```
+- Python 3.8+
+- stable-baselines3
+- gymnasium
+- numpy
+- pandas
+- matplotlib
+- seaborn
 
-2. **Full Training and Evaluation**:
-```bash
-python test_smart_home.py
-```
+## 🤝 Contributing
 
-## Environment Validation
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
-The environment is fully compatible with:
-- ✅ OpenAI Gymnasium interface
-- ✅ Stable-Baselines3
-- ✅ Standard RL libraries
+## 📄 License
 
-Test compatibility:
-```python
-from stable_baselines3.common.env_checker import check_env
-from smart_home_env import SmartHomeEnergyEnv
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-env = SmartHomeEnergyEnv()
-check_env(env)  # Should pass without errors
-```
+## 🙏 Acknowledgments
 
-## Example Strategies
+- OpenAI Gymnasium for the RL environment interface
+- Stable-Baselines3 for the PPO implementation
+- The reinforcement learning community for best practices
 
-### Time-of-Use Strategy
-```python
-def time_based_action(hour):
-    if 0 <= hour <= 6:      # Night (low prices)
-        return [0.8]        # Charge
-    elif 18 <= hour <= 23:  # Evening (high prices)
-        return [-0.6]       # Discharge
-    else:                   # Day (moderate prices)
-        return [0.1]        # Slight charge during solar
-```
+## 📞 Support
 
-### Solar-Following Strategy
-```python
-def solar_based_action(solar_generation, load):
-    excess_solar = solar_generation - load
-    if excess_solar > 0:
-        return [0.8]        # Charge with excess solar
-    elif excess_solar < -2:
-        return [-0.4]       # Discharge if high load
-    else:
-        return [0.0]        # Idle
-```
+For questions or issues:
+1. Check the documentation in this README
+2. Review the example scripts in `examples/`
+3. Open an issue on GitHub
 
-## Key Features
+---
 
-1. **Realistic Profiles**: Load, solar, and price patterns based on typical residential data
-2. **Physical Constraints**: Battery capacity and charge/discharge limits enforced
-3. **Flexible Configuration**: Adjustable parameters for different scenarios
-4. **Stable-Baselines3 Ready**: Fully compatible with popular RL training libraries
-5. **Comprehensive Testing**: Includes validation and example scripts
-
-## Files
-
-- `smart_home_env.py`: Main environment implementation
-- `demo.py`: Simple demonstration script
-- `test_smart_home.py`: Full training and evaluation example
-- `requirements.txt`: Python dependencies
-- `README.md`: This documentation
-
-## Performance Tips
-
-1. **Batch Training**: Use vectorized environments for faster training
-2. **Hyperparameter Tuning**: Adjust learning rate and network architecture
-3. **Reward Shaping**: Consider additional rewards for specific behaviors
-4. **Episode Length**: Experiment with different episode lengths (daily, weekly)
-
-## Future Enhancements
-
-- Multiple households
-- Electric vehicle charging
-- Heat pump integration
-- Grid frequency services
-- Weather uncertainty
-- Market participation
+**Happy Learning!** 🚀

@@ -1,10 +1,16 @@
 """
-Minimal demo script for the Smart Home Energy Management Environment.
+Minimal test script for the Smart Home Energy Management Environment.
 This script only requires gymnasium and numpy.
 """
 
+import sys
+import os
+
+# Add src directory to path
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
+
 try:
-    from smart_home_env import SmartHomeEnergyEnv
+    from environment.smart_home_env import SmartHomeEnergyEnv
     import numpy as np
     
     def minimal_test():
@@ -42,27 +48,20 @@ try:
             total_reward += reward
             
             print(f"Step {step + 1}:")
-            print(f"  Action: {action[0]:.3f}")
-            print(f"  Reward: {reward:.3f}")
-            print(f"  Battery SOC: {info['battery_soc']:.3f}")
-            print(f"  Total Cost: ${info['total_cost']:.3f}")
+            print(f"  Action: {action}")
+            print(f"  Reward: {reward:.4f}")
+            print(f"  Battery SOC: {info['battery_soc']:.2f}")
+            print(f"  Terminated: {terminated}, Truncated: {truncated}")
             print()
             
             if terminated or truncated:
                 break
         
-        print(f"Total reward after 5 steps: {total_reward:.3f}")
-        
-        # Test reset functionality
-        print("\nTesting reset...")
-        obs2, info2 = env.reset(seed=123)
-        print("Reset successful - new observation shape:", obs2.shape)
-        
+        print(f"Test completed successfully!")
+        print(f"Total reward: {total_reward:.4f}")
         env.close()
-        print("Environment test completed successfully!")
-        
         return True
-    
+        
     if __name__ == "__main__":
         success = minimal_test()
         if success:
