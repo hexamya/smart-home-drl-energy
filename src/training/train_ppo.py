@@ -48,21 +48,51 @@ def train_ppo_agent(output_dir="../outputs"):
     os.makedirs(models_dir, exist_ok=True)
     os.makedirs(logs_dir, exist_ok=True)
     
-    # Hyperparameters as specified
-    learning_rate = 3e-4
-    n_steps = 2048
-    batch_size = 64
-    gamma = 0.99
-    total_timesteps = 200000
-    n_envs = 4  # Number of parallel environments
+    # Import config to get improved hyperparameters
+    try:
+        sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+        from utils.config import TrainingConfig
+        config = TrainingConfig()
+        
+        learning_rate = config.learning_rate
+        n_steps = config.n_steps
+        batch_size = config.batch_size
+        gamma = config.gamma
+        total_timesteps = config.total_timesteps
+        n_envs = config.n_envs
+        eval_freq = config.eval_freq
+        
+        # Additional hyperparameters for better performance
+        gae_lambda = config.gae_lambda
+        clip_range = config.clip_range
+        ent_coef = config.ent_coef
+        vf_coef = config.vf_coef
+        
+    except ImportError:
+        # Fallback to improved defaults if config import fails
+        learning_rate = 1e-4
+        n_steps = 4096
+        batch_size = 128
+        gamma = 0.995
+        total_timesteps = 1000000
+        n_envs = 8
+        eval_freq = 25000
+        gae_lambda = 0.95
+        clip_range = 0.2
+        ent_coef = 0.01
+        vf_coef = 0.5
     
-    print(f"Configuration:")
-    print(f"  - Learning rate: {learning_rate}")
-    print(f"  - Steps per update: {n_steps}")
-    print(f"  - Batch size: {batch_size}")
-    print(f"  - Discount factor (gamma): {gamma}")
-    print(f"  - Total timesteps: {total_timesteps:,}")
-    print(f"  - Number of environments: {n_envs}")
+    print(f"IMPROVED CONFIGURATION FOR BETTER PERFORMANCE:")
+    print(f"  - Learning rate: {learning_rate} (reduced for stability)")
+    print(f"  - Steps per update: {n_steps} (increased for better trajectories)")
+    print(f"  - Batch size: {batch_size} (increased for stable gradients)")
+    print(f"  - Discount factor (gamma): {gamma} (higher for long-term planning)")
+    print(f"  - Total timesteps: {total_timesteps:,} (5x more training)")
+    print(f"  - Number of environments: {n_envs} (more parallel exploration)")
+    print(f"  - GAE lambda: {gae_lambda}")
+    print(f"  - Clip range: {clip_range}")
+    print(f"  - Entropy coefficient: {ent_coef}")
+    print(f"  - Value function coefficient: {vf_coef}")
     print()
     
     # Create vectorized environment with multiple instances
@@ -77,7 +107,7 @@ def train_ppo_agent(output_dir="../outputs"):
     # Create evaluation environment (single instance)
     eval_env = SmartHomeEnergyEnv()
     
-    # Create PPO model with specified hyperparameters
+    # Create PPO model with improved hyperparameters
     print("Creating PPO model...")
     model = PPO(
         policy="MlpPolicy",
@@ -86,6 +116,10 @@ def train_ppo_agent(output_dir="../outputs"):
         n_steps=n_steps,
         batch_size=batch_size,
         gamma=gamma,
+        gae_lambda=gae_lambda,
+        clip_range=clip_range,
+        ent_coef=ent_coef,
+        vf_coef=vf_coef,
         verbose=1,
         tensorboard_log=os.path.join(logs_dir, "tensorboard")
     )

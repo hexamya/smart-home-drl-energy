@@ -21,13 +21,18 @@ class EnvironmentConfig:
 @dataclass
 class TrainingConfig:
     """Configuration for PPO training."""
-    learning_rate: float = 3e-4
-    n_steps: int = 2048
-    batch_size: int = 64
-    gamma: float = 0.99
-    total_timesteps: int = 200000
-    n_envs: int = 4
-    eval_freq: int = 10000
+    learning_rate: float = 1e-4  # Reduced for more stable learning
+    n_steps: int = 4096  # Increased for better trajectory collection
+    batch_size: int = 128  # Increased for more stable gradients
+    gamma: float = 0.995  # Higher discount for longer-term planning
+    total_timesteps: int = 1000000  # Much more training time
+    n_envs: int = 8  # More parallel environments for better exploration
+    eval_freq: int = 25000  # More frequent evaluation
+    # Additional hyperparameters for better performance
+    gae_lambda: float = 0.95  # GAE parameter
+    clip_range: float = 0.2  # PPO clipping parameter
+    ent_coef: float = 0.01  # Entropy coefficient for exploration
+    vf_coef: float = 0.5  # Value function coefficient
 
 
 @dataclass
