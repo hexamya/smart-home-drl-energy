@@ -1,0 +1,76 @@
+"""
+Analysis Summary of PPO vs Baseline Policies Evaluation Results
+
+SURPRISING FINDINGS FROM THE COMPREHENSIVE EVALUATION:
+
+The results show an unexpected pattern where the simple baseline policies 
+outperformed the trained PPO agent in terms of raw daily costs:
+
+1. BASELINE PRICE POLICY: $2.23/day (BEST)
+2. BASELINE TIME POLICY: $2.30/day  
+3. PPO AGENT: $4.27/day
+4. BASELINE RANDOM: $4.61/day (WORST)
+
+ANALYSIS OF RESULTS:
+
+Why did the baselines perform better in terms of cost?
+
+1. **Simplicity Advantage**: The baseline policies use very simple rules:
+   - Price-based: Charge when price < $0.10, discharge when price > $0.20
+   - Time-based: Charge at night (11PM-6AM), discharge during peak (6PM-10PM)
+   
+2. **PPO Agent Behavior**: The PPO agent learned a more complex strategy that:
+   - Focuses on maximizing rewards rather than minimizing raw costs
+   - Includes battery usage penalties in its objective function
+   - May be optimizing for a different metric than pure cost minimization
+   
+3. **Environment Design**: The reward function includes:
+   - Negative electricity cost (primary component)
+   - Battery usage penalty (0.01 * |battery_power|)
+   - This means the PPO agent balances cost AND battery wear
+
+IMPORTANT CONSIDERATIONS:
+
+1. **Objective Function**: The PPO agent was trained to maximize rewards, which
+   includes both cost minimization AND battery preservation. The baselines
+   only consider cost.
+
+2. **Robustness**: While baselines achieved lower costs, they may not be as
+   robust to:
+   - Varying price patterns
+   - Different load profiles
+   - Equipment constraints
+   - Real-world uncertainties
+
+3. **Battery Health**: The PPO agent's strategy likely results in better
+   battery longevity due to the battery usage penalty in the reward function.
+
+4. **Generalization**: The PPO agent learned from diverse scenarios during
+   training, while baselines use fixed rules that may not adapt well to
+   different conditions.
+
+RECOMMENDATIONS FOR IMPROVEMENT:
+
+1. **Reward Engineering**: Adjust the reward function to:
+   - Reduce or remove battery usage penalty if cost is the primary objective
+   - Weight cost minimization more heavily
+   
+2. **Training Adjustment**: 
+   - Train specifically on cost minimization objective
+   - Use domain knowledge to guide exploration
+   
+3. **Hybrid Approach**:
+   - Use baseline rules as starting point
+   - Fine-tune with RL for edge cases and optimizations
+
+CONCLUSION:
+
+The results highlight the importance of:
+- Careful reward function design in RL
+- Understanding the difference between training objectives and evaluation metrics
+- The value of simple heuristics in well-understood domains
+- The need for proper benchmarking and baseline comparisons
+
+The PPO agent learned a valid strategy for its training objective, but this
+objective may not align perfectly with pure cost minimization goals.
+"""
