@@ -47,36 +47,57 @@ class ProjectConfig:
     images_dir: str = "outputs/images"
     logs_dir: str = "outputs/logs"
     
-    env_config: EnvironmentConfig = EnvironmentConfig()
-    training_config: TrainingConfig = TrainingConfig()
-    eval_config: EvaluationConfig = EvaluationConfig()
+    def __post_init__(self):
+        if not hasattr(self, 'env_config'):
+            self.env_config = EnvironmentConfig()
+        if not hasattr(self, 'training_config'):
+            self.training_config = TrainingConfig()
+        if not hasattr(self, 'eval_config'):
+            self.eval_config = EvaluationConfig()
 
 
 def load_config(config_path: str) -> ProjectConfig:
     """Load configuration from JSON file."""
+    config = ProjectConfig()
+    
     if os.path.exists(config_path):
         with open(config_path, 'r') as f:
             config_dict = json.load(f)
         
+        # Update basic fields
+        for key, value in config_dict.items():
+            if key not in ['env_config', 'training_config', 'eval_config']:
+                setattr(config, key, value)
+        
         # Convert nested dictionaries to dataclasses
         if 'env_config' in config_dict:
-            config_dict['env_config'] = EnvironmentConfig(**config_dict['env_config'])
+            config.env_config = EnvironmentConfig(**config_dict['env_config'])
         if 'training_config' in config_dict:
-            config_dict['training_config'] = TrainingConfig(**config_dict['training_config'])
+            config.training_config = TrainingConfig(**config_dict['training_config'])
         if 'eval_config' in config_dict:
-            config_dict['eval_config'] = EvaluationConfig(**config_dict['eval_config'])
-        
-        return ProjectConfig(**config_dict)
-    else:
-        return ProjectConfig()
+            config.eval_config = EvaluationConfig(**config_dict['eval_config'])
+    
+    return config
 
 
 def save_config(config: ProjectConfig, config_path: str):
     """Save configuration to JSON file."""
     os.makedirs(os.path.dirname(config_path), exist_ok=True)
     
+    # Create a dictionary with all config data
+    config_dict = {
+        'output_dir': config.output_dir,
+        'models_dir': config.models_dir,
+        'data_dir': config.data_dir,
+        'images_dir': config.images_dir,
+        'logs_dir': config.logs_dir,
+        'env_config': asdict(config.env_config),
+        'training_config': asdict(config.training_config),
+        'eval_config': asdict(config.eval_config)
+    }
+    
     with open(config_path, 'w') as f:
-        json.dump(asdict(config), f, indent=2)
+        json.dump(config_dict, f, indent=2)
     
     print(f"✓ Configuration saved to {config_path}")
 

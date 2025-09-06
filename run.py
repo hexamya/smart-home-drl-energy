@@ -15,28 +15,28 @@ import os
 # Add src directory to path
 sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
 
-from utils.config import ProjectConfig, setup_directories, save_config
-from training.train_ppo import train_ppo_agent
-from evaluation.comprehensive_evaluation import main as run_comprehensive_eval
-from evaluation.baseline_comparison import main as run_baseline_comparison
-
-
 def setup_project():
     """Initialize project structure and configuration."""
-    print("Setting up Smart Home Energy Management DRL project...")
-    
-    # Create default configuration
-    config = ProjectConfig()
-    
-    # Setup directories
-    setup_directories(config)
-    
-    # Save default configuration
-    config_path = os.path.join(config.output_dir, "config.json")
-    save_config(config, config_path)
-    
-    print("✓ Project setup complete!")
-    return config
+    try:
+        from utils.config import ProjectConfig, setup_directories, save_config
+        
+        print("Setting up Smart Home Energy Management DRL project...")
+        
+        # Create default configuration
+        config = ProjectConfig()
+        
+        # Setup directories
+        setup_directories(config)
+        
+        # Save default configuration
+        config_path = os.path.join(config.output_dir, "config.json")
+        save_config(config, config_path)
+        
+        print("✓ Project setup complete!")
+        return config
+    except ImportError as e:
+        print(f"Error: Required modules not available: {e}")
+        return None
 
 
 def train(config):
@@ -45,14 +45,16 @@ def train(config):
     print("TRAINING PHASE")
     print("="*60)
     
-    sys.path.append('src')
-    from training.train_ppo import train_ppo_agent
-    
     try:
+        from training.train_ppo import train_ppo_agent
+        
         model_path = train_ppo_agent(output_dir=config.output_dir)
         print(f"✓ Training completed successfully!")
         print(f"✓ Model saved to: {model_path}")
         return True
+    except ImportError as e:
+        print(f"✗ Training module not available: {e}")
+        return False
     except Exception as e:
         print(f"✗ Training failed: {e}")
         return False
@@ -65,9 +67,14 @@ def evaluate(config):
     print("="*60)
     
     try:
+        from evaluation.comprehensive_evaluation import main as run_comprehensive_eval
+        
         run_comprehensive_eval(output_dir=config.output_dir)
         print("✓ Evaluation completed successfully!")
         return True
+    except ImportError as e:
+        print(f"✗ Evaluation module not available: {e}")
+        return False
     except Exception as e:
         print(f"✗ Evaluation failed: {e}")
         return False
@@ -80,9 +87,14 @@ def baseline(config):
     print("="*60)
     
     try:
+        from evaluation.baseline_comparison import main as run_baseline_comparison
+        
         run_baseline_comparison(output_dir=config.output_dir)
         print("✓ Baseline comparison completed successfully!")
         return True
+    except ImportError as e:
+        print(f"✗ Baseline comparison module not available: {e}")
+        return False
     except Exception as e:
         print(f"✗ Baseline comparison failed: {e}")
         return False
@@ -101,8 +113,70 @@ def quick_demo():
         simple_demo()
         print("✓ Demo completed successfully!")
         return True
+    except ImportError as e:
+        print(f"✗ Demo module not available: {e}")
+        # Run a simple built-in demo instead
+        print("Running built-in demo...")
+        return run_builtin_demo()
     except Exception as e:
         print(f"✗ Demo failed: {e}")
+        return False
+
+
+def run_builtin_demo():
+    """Run a simple built-in demo if the example files aren't available."""
+    try:
+        from environment.smart_home_env import SmartHomeEnergyEnv
+        import numpy as np
+        
+        print("Smart Home Energy Management Environment - Built-in Demo")
+        print("=" * 60)
+        
+        # Create environment
+        env = SmartHomeEnergyEnv(
+            battery_capacity=10.0,
+            max_charge_rate=3.0,
+            episode_length=24,
+            include_solar=True
+        )
+        
+        print(f"Observation space: {env.observation_space}")
+        print(f"Action space: {env.action_space}")
+        print()
+        
+        # Run a simple episode
+        obs, info = env.reset(seed=42)
+        total_reward = 0
+        
+        print("Running 24-hour episode with simple strategy...")
+        
+        for step in range(24):
+            # Simple time-based strategy
+            hour = step
+            if hour >= 0 and hour <= 6:  # Night - charge
+                action = [0.8]
+            elif hour >= 18 and hour <= 23:  # Evening - discharge
+                action = [-0.6]
+            else:  # Day - idle
+                action = [0.0]
+            
+            obs, reward, terminated, truncated, info = env.step(action)
+            total_reward += reward
+            
+            if step % 6 == 0:  # Print every 6 hours
+                print(f"Hour {step}: SOC={info['battery_soc']:.2f}, Reward={reward:.3f}")
+            
+            if terminated or truncated:
+                break
+        
+        print(f"\nDemo completed!")
+        print(f"Total reward: {total_reward:.2f}")
+        print(f"Total cost: ${info['total_cost']:.2f}")
+        env.close()
+        return True
+        
+    except Exception as e:
+        print(f"Built-in demo failed: {e}")
         return False
 
 
@@ -192,12 +266,25 @@ Examples:
         return
     
     # Setup configuration
-    config = ProjectConfig()
-    config.output_dir = args.output_dir
-    config.models_dir = os.path.join(args.output_dir, "models")
-    config.data_dir = os.path.join(args.output_dir, "data")
-    config.images_dir = os.path.join(args.output_dir, "images")
-    config.logs_dir = os.path.join(args.output_dir, "logs")
+    try:
+        from utils.config import ProjectConfig
+        config = ProjectConfig()
+        config.output_dir = args.output_dir
+        config.models_dir = os.path.join(args.output_dir, "models")
+        config.data_dir = os.path.join(args.output_dir, "data")
+        config.images_dir = os.path.join(args.output_dir, "images")
+        config.logs_dir = os.path.join(args.output_dir, "logs")
+    except ImportError:
+        # Fallback simple config
+        class SimpleConfig:
+            def __init__(self):
+                self.output_dir = args.output_dir
+                self.models_dir = os.path.join(args.output_dir, "models")
+                self.data_dir = os.path.join(args.output_dir, "data")
+                self.images_dir = os.path.join(args.output_dir, "images")
+                self.logs_dir = os.path.join(args.output_dir, "logs")
+        
+        config = SimpleConfig()
     
     # Execute requested actions
     if args.setup or args.full:

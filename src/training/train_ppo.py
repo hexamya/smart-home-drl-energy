@@ -20,8 +20,8 @@ import sys
 import time
 
 # Add src directory to path
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..'))
-from src.environment.smart_home_env import SmartHomeEnergyEnv
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from environment.smart_home_env import SmartHomeEnergyEnv
 
 
 def make_env():

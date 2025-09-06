@@ -1,0 +1,28 @@
+{
+  "output_dir": "outputs",
+  "models_dir": "outputs/models",
+  "data_dir": "outputs/data",
+  "images_dir": "outputs/images",
+  "logs_dir": "outputs/logs",
+  "env_config": {
+    "battery_capacity": 10.0,
+    "max_charge_rate": 3.0,
+    "episode_length": 24,
+    "include_solar": true,
+    "render_mode": null
+  },
+  "training_config": {
+    "learning_rate": 0.0003,
+    "n_steps": 2048,
+    "batch_size": 64,
+    "gamma": 0.99,
+    "total_timesteps": 200000,
+    "n_envs": 4,
+    "eval_freq": 10000
+  },
+  "eval_config": {
+    "num_episodes": 30,
+    "seed_start": 42,
+    "include_baselines": true
+  }
+}
