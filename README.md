@@ -35,11 +35,8 @@ drl/
 ### 1. Installation
 
 ```bash
-# Clone the repository
-git clone <your-repo-url>
 cd drl
 
-# Install dependencies
 pip install -r requirements.txt
 ```
 
@@ -179,11 +176,9 @@ model_path = train_ppo_agent(output_dir="custom_outputs")
 from src.evaluation.comprehensive_evaluation import main as evaluate
 from stable_baselines3 import PPO
 
-# Load your model
-model = PPO.load("path/to/your/model.zip")
+model = PPO.load("path/to/x/model.zip")
 
-# Run evaluation
-evaluate(model_path="path/to/your/model.zip", output_dir="results")
+evaluate(model_path="path/to/x/model.zip", output_dir="results")
 ```
 
 ### Environment Usage
@@ -233,32 +228,3 @@ obs, reward, terminated, truncated, info = env.step(action)
 - pandas
 - matplotlib
 - seaborn
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- OpenAI Gymnasium for the RL environment interface
-- Stable-Baselines3 for the PPO implementation
-- The reinforcement learning community for best practices
-
-## 📞 Support
-
-For questions or issues:
-1. Check the documentation in this README
-2. Review the example scripts in `examples/`
-3. Open an issue on GitHub
-
----
-
-**Happy Learning!** 🚀
